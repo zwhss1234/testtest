@@ -1,0 +1,61 @@
+flowchart LR
+  %% Actor
+  User([User])
+
+  %% Boundary (UI)
+  subgraph Boundary [Boundary (UI)]
+    Home[`HomePageView`]
+    Auth[`AuthDialog`]
+    ReportPage[`ReportPageView`]
+    ReportInfo[`ReportInfoPageView`]
+    MapPane[`TileMapPane`]
+  end
+
+  %% Control
+  subgraph Control [Control]
+    App[`MainApp`]
+  end
+
+  %% Entities / External
+  subgraph Entities [Entities / Services]
+    ReportEnt[`Report (domain)`]
+    UserSession[`UserSession / Auth`]
+    GeoSvc[`Geocoding Service (Nominatim/Overpass)`]
+    TileSvc[`Tile servers (Carto/ArcGIS)`]
+    FileSys[`Photo file`]
+    SubmitSvc[`SubmitService (stub / server)`]
+  end
+
+  %% Interactions (labels show main messages)
+  User -->|open app / navigate| Home
+  Home -->|login click| Auth
+  Home -->|go to report| App
+  App -->|showReportPage()| ReportPage
+
+  User -->|fill form / use current location| ReportPage
+  ReportPage -->|enable map select / pan| MapPane
+  MapPane -->|pan/tiles| TileSvc
+  MapPane -->|pick coords| ReportPage
+  ReportPage -->|reverseGeocode(lat,lon)| GeoSvc
+  GeoSvc -->|address| ReportPage
+
+  ReportPage -->|next (open info)| App
+  App -->|showReportInfoPage(lat,lon)| ReportInfo
+
+  User -->|attach photo / choose damage| ReportInfo
+  ReportInfo -->|selected file| FileSys
+  ReportInfo -->|build Report object| ReportEnt
+
+  ReportInfo -->|submit() runnable| App
+  App -->|onSubmit -> SubmitService| SubmitSvc
+  SubmitSvc -->|persist/send| ReportEnt
+  SubmitSvc -->|ack / console| App
+
+  %% Control links
+  Auth -->|on success| UserSession
+  UserSession -->|state| App
+
+  style User fill:#f9f,stroke:#333,stroke-width:1px
+  style Boundary fill:#f0f8ff,stroke:#333,stroke-width:1px
+  style Control fill:#fff7e6,stroke:#333,stroke-width:1px
+  style Entities fill:#eff7ef,stroke:#333,stroke-width:1px

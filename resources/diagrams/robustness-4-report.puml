@@ -1,0 +1,76 @@
+@startuml robustness-4-report
+skinparam defaultFontSize 13
+skinparam defaultFontName Arial
+skinparam backgroundColor white
+skinparam ArrowColor #333333
+skinparam ActorBorderColor #333333
+skinparam BoundaryBorderColor #1a6fb5
+skinparam ControlBorderColor #c47a00
+skinparam EntityBorderColor #3a8a3a
+skinparam ActorBackgroundColor #ffccff
+skinparam BoundaryBackgroundColor #ddeeff
+skinparam ControlBackgroundColor #fff4cc
+skinparam EntityBackgroundColor #ddf0dd
+skinparam Padding 5
+skinparam ArrowFontSize 11
+
+title UC4 - Υποβολή Πληροφοριών Βλάβης
+
+actor "Πολίτης" as Citizen
+
+boundary "ReportInfoPageView\n(damage type, comments, photo)" as ReportInfo
+boundary "DamageTypeSelector\n(15-item ComboBox)" as DamageSelector
+boundary "CommentsTextArea" as CommentsField
+boundary "PhotoPickerButton\n(FileChooser)" as PhotoPicker
+boundary "MapPreview\n(read-only TileMapPane)" as MapPreview
+boundary "SubmitButton" as SubmitBtn
+boundary "SuccessMsg" as SuccessMsg
+boundary "ErrorMsg" as ErrorMsg
+boundary "BackButton" as BackBtn
+
+control "ReportValidator\n(checkRequired())" as ReportValidator
+control "PhotoHandler\n(openFileChooser() / readFile())" as PhotoHandler
+control "SubmitController\n(buildReport() / submit())" as SubmitCtrl
+control "NavController\n(MainApp callbacks)" as NavCtrl
+
+entity "DamageTypes\n(15 κατηγορίες)" as DamageTypes
+entity "PhotoFile\n(selected image path)" as PhotoFile
+entity "Report\n(domain object)" as Report
+entity "SubmitService\n(stub — console log)" as SubmitSvc
+entity "LocationData\n(lat, lon, address)" as LocData
+
+Citizen --> ReportInfo : βλέπει σελίδα
+Citizen --> DamageSelector : επιλέγει τύπο βλάβης
+Citizen --> CommentsField : γράφει περιγραφή
+Citizen --> PhotoPicker : κλικ Attach Photo
+Citizen --> MapPreview : βλέπει τοποθεσία
+Citizen --> SubmitBtn : κλικ Submit
+Citizen --> BackBtn : κλικ Back
+
+DamageSelector --> ReportValidator : getSelectedType()
+CommentsField --> ReportValidator : getText()
+PhotoPicker --> PhotoHandler : openChooser()
+SubmitBtn --> ReportValidator : onSubmit()
+BackBtn --> NavCtrl : onBack callback
+
+PhotoHandler --> PhotoFile : readFile(path)
+PhotoHandler --> ReportInfo : setPhotoPath()
+
+ReportValidator --> DamageTypes : read types
+ReportValidator --> ErrorMsg : εμφάνιση σφάλματος
+ReportValidator --> SubmitCtrl : buildReport()
+
+SubmitCtrl --> LocData : read
+SubmitCtrl --> PhotoFile : read
+SubmitCtrl --> Report : create Report
+SubmitCtrl --> SubmitSvc : submit(report)
+SubmitCtrl --> SuccessMsg : εμφάνιση επιτυχίας
+SubmitCtrl --> ErrorMsg : εμφάνιση σφάλματος
+
+SubmitSvc --> Report : persist / console log
+SubmitSvc --> SubmitCtrl : ack
+
+DamageTypes --> DamageSelector : category list
+LocData --> MapPreview : lat,lon
+
+@enduml

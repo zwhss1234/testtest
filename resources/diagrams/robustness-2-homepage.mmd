@@ -1,0 +1,71 @@
+flowchart LR
+  %% Actor
+  Citizen([Πολίτης])
+
+  %% Boundary
+  subgraph Boundary [Boundary - UI]
+    HomePage["`**HomePageView**
+    hero, how-it-works, footer`"]
+    NavBar["`**NavBar**
+    nav links`"]
+    LangToggle["`**LangToggle**
+    🇬🇷 / 🇬🇧 flags`"]
+    ThemeToggle["`**ThemeToggle**
+    dark/light pill`"]
+    LoginBtn["`**LoginButton**`"]
+    ReportCTA["`**ReportCTA**
+    'Report a Problem'`"]
+    UsefulBtn["`**UsefulLinksButton**`"]
+  end
+
+  %% Control
+  subgraph Control [Control]
+    NavCtrl["`**NavController**
+    MainApp.show*()`"]
+    LangCtrl["`**LangController**
+    setGreek() / refreshTexts()`"]
+    ThemeCtrl["`**ThemeController**
+    toggleClass('.light-theme')`"]
+  end
+
+  %% Entities
+  subgraph Entities [Entities]
+    LangMgr["`**LanguageManager**
+    singleton, 40+ strings`"]
+    ThemeState["`**ThemeState**
+    CSS class on root pane`"]
+    AuthState["`**UserSession**
+    loggedIn flag`"]
+  end
+
+  %% --- Interactions ---
+  Citizen -->|"opens app"| HomePage
+  Citizen -->|"clicks nav link"| NavBar
+  Citizen -->|"clicks flag"| LangToggle
+  Citizen -->|"clicks theme toggle"| ThemeToggle
+  Citizen -->|"clicks Login"| LoginBtn
+  Citizen -->|"clicks Report CTA"| ReportCTA
+  Citizen -->|"clicks Useful"| UsefulBtn
+
+  LangToggle -->|"setGreek(bool)"| LangCtrl
+  ThemeToggle -->|"toggle()"| ThemeCtrl
+  LoginBtn -->|"onLogin callback"| NavCtrl
+  ReportCTA -->|"onReport callback"| NavCtrl
+  NavBar -->|"onUseful callback"| NavCtrl
+  UsefulBtn -->|"onUseful callback"| NavCtrl
+
+  LangCtrl -->|"setGreek()"| LangMgr
+  LangCtrl -->|"refreshTexts()"| HomePage
+  ThemeCtrl -->|"add/remove .light-theme"| ThemeState
+  NavCtrl -->|"showAuthPage()"| LoginBtn
+  NavCtrl -->|"showReportPage()"| ReportCTA
+  NavCtrl -->|"showUsefulPage()"| UsefulBtn
+  NavCtrl -->|"read"| AuthState
+
+  LangMgr -->|"translated strings"| LangCtrl
+  ThemeState -->|"CSS applied"| ThemeCtrl
+
+  style Citizen fill:#f9f,stroke:#333,stroke-width:1px
+  style Boundary fill:#f0f8ff,stroke:#4a90d9,stroke-width:1px
+  style Control fill:#fff7e6,stroke:#e6a817,stroke-width:1px
+  style Entities fill:#eff7ef,stroke:#5aad5a,stroke-width:1px

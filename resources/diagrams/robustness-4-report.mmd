@@ -1,0 +1,86 @@
+flowchart LR
+  %% Actor
+  Citizen([Πολίτης])
+
+  %% Boundary
+  subgraph Boundary [Boundary - UI]
+    ReportInfo["`**ReportInfoPageView**
+    damage type, comments, photo`"]
+    DamageSelector["`**DamageTypeSelector**
+    15-item ComboBox`"]
+    CommentsField["`**CommentsTextArea**`"]
+    PhotoPicker["`**PhotoPickerButton**
+    FileChooser`"]
+    MapPreview["`**MapPreview**
+    read-only TileMapPane`"]
+    SubmitBtn["`**SubmitButton**`"]
+    SuccessMsg["`**SuccessMsg**`"]
+    ErrorMsg["`**ErrorMsg**`"]
+    BackBtn["`**BackButton**`"]
+  end
+
+  %% Control
+  subgraph Control [Control]
+    ReportValidator["`**ReportValidator**
+    checkRequired()`"]
+    PhotoHandler["`**PhotoHandler**
+    openFileChooser() / readFile()`"]
+    SubmitCtrl["`**SubmitController**
+    buildReport() / submit()`"]
+    NavCtrl["`**NavController**
+    MainApp callbacks`"]
+  end
+
+  %% Entities
+  subgraph Entities [Entities]
+    DamageTypes["`**DamageTypes**
+    enum / list of 15 categories`"]
+    PhotoFile["`**PhotoFile**
+    selected image path`"]
+    Report["`**Report**
+    domain object`"]
+    SubmitSvc["`**SubmitService**
+    stub — console log`"]
+    LocationData["`**LocationData**
+    lat, lon, address (from UC3)`"]
+  end
+
+  %% --- Interactions ---
+  Citizen -->|"views page"| ReportInfo
+  Citizen -->|"selects damage type"| DamageSelector
+  Citizen -->|"types description"| CommentsField
+  Citizen -->|"clicks Attach Photo"| PhotoPicker
+  Citizen -->|"views location"| MapPreview
+  Citizen -->|"clicks Submit"| SubmitBtn
+  Citizen -->|"clicks Back"| BackBtn
+
+  DamageSelector -->|"getSelectedType()"| ReportValidator
+  CommentsField -->|"getText()"| ReportValidator
+  PhotoPicker -->|"openChooser()"| PhotoHandler
+  SubmitBtn -->|"onSubmit()"| ReportValidator
+  BackBtn -->|"onBack callback"| NavCtrl
+
+  PhotoHandler -->|"readFile(path)"| PhotoFile
+  PhotoHandler -->|"setPhotoPath()"| ReportInfo
+
+  ReportValidator -->|"read types"| DamageTypes
+  ReportValidator -->|"show error"| ErrorMsg
+  ReportValidator -->|"buildReport()"| SubmitCtrl
+
+  SubmitCtrl -->|"read"| LocationData
+  SubmitCtrl -->|"read"| PhotoFile
+  SubmitCtrl -->|"create Report"| Report
+  SubmitCtrl -->|"submit(report)"| SubmitSvc
+  SubmitCtrl -->|"show success"| SuccessMsg
+  SubmitCtrl -->|"show error"| ErrorMsg
+
+  SubmitSvc -->|"persist / console log"| Report
+  SubmitSvc -->|"ack"| SubmitCtrl
+
+  DamageTypes -->|"category list"| DamageSelector
+  LocationData -->|"lat,lon"| MapPreview
+
+  style Citizen fill:#f9f,stroke:#333,stroke-width:1px
+  style Boundary fill:#f0f8ff,stroke:#4a90d9,stroke-width:1px
+  style Control fill:#fff7e6,stroke:#e6a817,stroke-width:1px
+  style Entities fill:#eff7ef,stroke:#5aad5a,stroke-width:1px

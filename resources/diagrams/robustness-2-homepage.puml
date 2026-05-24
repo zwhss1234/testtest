@@ -1,0 +1,60 @@
+@startuml robustness-2-homepage
+skinparam defaultFontSize 13
+skinparam defaultFontName Arial
+skinparam backgroundColor white
+skinparam ArrowColor #333333
+skinparam ActorBorderColor #333333
+skinparam BoundaryBorderColor #1a6fb5
+skinparam ControlBorderColor #c47a00
+skinparam EntityBorderColor #3a8a3a
+skinparam ActorBackgroundColor #ffccff
+skinparam BoundaryBackgroundColor #ddeeff
+skinparam ControlBackgroundColor #fff4cc
+skinparam EntityBackgroundColor #ddf0dd
+skinparam Padding 5
+skinparam ArrowFontSize 11
+
+title UC2 - Αρχική Σελίδα & Πλοήγηση
+
+actor "Πολίτης" as Citizen
+
+boundary "HomePageView\n(hero, how-it-works, footer)" as HomePage
+boundary "LangToggle\n(🇬🇷 / 🇬🇧 flags)" as LangToggle
+boundary "ThemeToggle\n(dark/light pill)" as ThemeToggle
+boundary "LoginButton" as LoginBtn
+boundary "ReportCTA\n('Report a Problem')" as ReportCTA
+boundary "UsefulLinksButton" as UsefulBtn
+
+control "NavController\n(MainApp.show*())" as NavCtrl
+control "LangController\n(setGreek() / refreshTexts())" as LangCtrl
+control "ThemeController\n(toggleClass .light-theme)" as ThemeCtrl
+
+entity "LanguageManager\n(singleton, 40+ strings)" as LangMgr
+entity "ThemeState\n(CSS class on root pane)" as ThemeState
+entity "UserSession\n(loggedIn flag)" as AuthState
+
+Citizen --> HomePage : ανοίγει εφαρμογή
+Citizen --> LangToggle : κλικ σημαία
+Citizen --> ThemeToggle : κλικ toggle
+Citizen --> LoginBtn : κλικ Login
+Citizen --> ReportCTA : κλικ Report
+Citizen --> UsefulBtn : κλικ Useful
+
+LangToggle --> LangCtrl : setGreek(bool)
+ThemeToggle --> ThemeCtrl : toggle()
+LoginBtn --> NavCtrl : onLogin callback
+ReportCTA --> NavCtrl : onReport callback
+UsefulBtn --> NavCtrl : onUseful callback
+
+LangCtrl --> LangMgr : setGreek()
+LangCtrl --> HomePage : refreshTexts()
+ThemeCtrl --> ThemeState : add/remove .light-theme
+NavCtrl --> LoginBtn : showAuthPage()
+NavCtrl --> ReportCTA : showReportPage()
+NavCtrl --> UsefulBtn : showUsefulPage()
+NavCtrl --> AuthState : read
+
+LangMgr --> LangCtrl : translated strings
+ThemeState --> ThemeCtrl : CSS applied
+
+@enduml

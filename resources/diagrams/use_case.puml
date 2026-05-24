@@ -1,0 +1,85 @@
+@startuml use_case
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam backgroundColor white
+skinparam ActorBorderColor #333333
+skinparam ActorBackgroundColor #ffccff
+skinparam UsecaseBorderColor #1555a0
+skinparam UsecaseBackgroundColor #d8eaff
+skinparam ArrowColor #555555
+skinparam ArrowFontSize 10
+skinparam RectangleBorderColor #aaaaaa
+skinparam RectangleBackgroundColor #f8f9ff
+
+title CityDamageReporter — Use Case Diagram
+
+' ── Actors ──────────────────────────────────────────────────────────────────
+actor "Πολίτης" as Citizen
+actor "Διαχειριστής" as Admin
+
+actor "Nominatim /\nOverpass API" as GeoAPI <<External>>
+actor "Tile Server\n(CartoDB / ArcGIS)" as TileAPI <<External>>
+actor "System Browser\n(OS Default)" as Browser <<External>>
+
+' ── System boundary ──────────────────────────────────────────────────────────
+rectangle "CityDamageReporter" {
+
+  ' UC1
+  usecase "UC1a\nΣύνδεση\nστο Σύστημα" as UC1a
+  usecase "UC1b\nΕγγραφή\nΝέου Χρήστη" as UC1b
+
+  ' UC2
+  usecase "UC2\nΠροβολή Αρχικής\nΣελίδας" as UC2
+  usecase "UC2a\nΕναλλαγή\nΓλώσσας" as UC2a
+  usecase "UC2b\nΕναλλαγή\nΘέματος" as UC2b
+
+  ' UC3
+  usecase "UC3\nΕπιλογή Τοποθεσίας\nΒλάβης" as UC3
+  usecase "UC3a\nΑντίστροφη\nΓεωκωδικοποίηση" as UC3a
+  usecase "UC3b\nΧρήση GPS\nτοποθεσίας" as UC3b
+
+  ' UC4
+  usecase "UC4\nΥποβολή Αναφοράς\nΒλάβης" as UC4
+  usecase "UC4a\nΕπισύναψη\nΦωτογραφίας" as UC4a
+
+  ' UC5
+  usecase "UC5\nΠροβολή Χρήσιμων\nΕπαφών" as UC5
+  usecase "UC5a\nΆνοιγμα Ιστότοπου\nΥπηρεσίας" as UC5a
+
+  ' UC6
+  usecase "UC6\nΔιαχείριση\nΑναφορών" as UC6
+  usecase "UC6a\nΑλλαγή Κατάστασης\nΑναφοράς" as UC6a
+  usecase "UC6b\nΦιλτράρισμα\nΑναφορών" as UC6b
+}
+
+' ── Citizen associations ──────────────────────────────────────────────────────
+Citizen --> UC1a
+Citizen --> UC1b
+Citizen --> UC2
+Citizen --> UC2a
+Citizen --> UC2b
+Citizen --> UC3
+Citizen --> UC4
+Citizen --> UC5
+
+' ── Admin associations ───────────────────────────────────────────────────────
+Admin --> UC1a
+Admin --> UC6
+
+' ── include / extend ─────────────────────────────────────────────────────────
+UC4    .> UC3  : <<include>>
+UC3    .> UC3a : <<include>>
+UC3    .> UC3b : <<extend>>
+UC4    .> UC4a : <<extend>>
+UC5    .> UC5a : <<extend>>
+UC2    .> UC2a : <<extend>>
+UC2    .> UC2b : <<extend>>
+UC6    .> UC6a : <<extend>>
+UC6    .> UC6b : <<extend>>
+
+' ── External system associations ─────────────────────────────────────────────
+UC3a --> GeoAPI
+UC3  --> TileAPI
+UC5a --> Browser
+
+@enduml

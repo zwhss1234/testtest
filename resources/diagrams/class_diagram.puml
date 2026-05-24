@@ -1,0 +1,205 @@
+@startuml class_diagram
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam backgroundColor white
+skinparam classBackgroundColor #f8f9ff
+skinparam classBorderColor #3355aa
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam linetype ortho
+
+title CityDamageReporter — Class Diagram
+
+' ── Core ────────────────────────────────────────────────────────────────────
+
+class MainApp {
+  - scene : Scene
+  - primaryStage : Stage
+  --
+  + start(stage : Stage) : void
+  + showHomePage() : void
+  + showAuthPage() : void
+  + showReportPage() : void
+  + showReportInfoPage(lat:double, lon:double) : void
+  + showUsefulPage() : void
+}
+
+class LanguageManager <<Singleton>> {
+  - {static} instance : LanguageManager
+  - greek : boolean
+  --
+  + {static} getInstance() : LanguageManager
+  + isGreek() : boolean
+  + setGreek(b : boolean) : void
+  + hero_title() : String
+  + nav_home() : String
+  + nav_useful() : String
+  + cta_button() : String
+  + login_title() : String
+  + register_title() : String
+  + damage_type_label() : String
+  + submit_button() : String
+  + use_gps_button() : String
+  + select_on_map() : String
+}
+
+' ── Views ────────────────────────────────────────────────────────────────────
+
+class HomePageView {
+  - onReport : Runnable
+  - onLogin : Runnable
+  - onUseful : Runnable
+  - lang : LanguageManager
+  --
+  + HomePageView(onReport, onLogin, onUseful)
+  + build() : BorderPane
+  + refreshTexts() : void
+}
+
+class AuthDialog {
+  - onBack : Runnable
+  - {static} userStore : HashMap<String,String>
+  - loggedIn : boolean
+  - currentUser : String
+  --
+  + AuthDialog(onBack : Runnable)
+  + build() : BorderPane
+  + login(id:String, pwd:String) : boolean
+  + register(fname:String, lname:String,\n  email:String, mobile:String,\n  pwd:String) : boolean
+  - showError(msg : String) : void
+  - showSuccess() : void
+  + refreshTexts() : void
+}
+
+class ReportPageView {
+  - onBack : Runnable
+  - onNext : BiConsumer<Double,Double>
+  - onLogin : Runnable
+  - onUseful : Runnable
+  - map : TileMapPane
+  - lang : LanguageManager
+  --
+  + ReportPageView(onBack, onNext, onLogin, onUseful)
+  + build() : BorderPane
+  + refreshTexts() : void
+  - fillAddressFields(street:String,\n  num:String, zip:String) : void
+  - useGpsLocation() : void
+}
+
+class TileMapPane {
+  - zoom : int
+  - centerLat : double
+  - centerLon : double
+  - tileCache : LinkedHashMap<String,Image>
+  - executor : ExecutorService
+  - selectMode : boolean
+  - selectedLat : double
+  - selectedLon : double
+  - TILE_SIZE : {static} int = 256
+  --
+  + TileMapPane(lat:double, lon:double, zoom:int)
+  + enableSelectMode(b : boolean) : void
+  + setReadOnly(b : boolean) : void
+  + panTo(lat:double, lon:double) : void
+  + getSelectedLat() : double
+  + getSelectedLon() : double
+  - fetchTile(z:int, x:int, y:int) : void
+  - renderTiles() : void
+  - tileUrl(z:int, x:int, y:int) : String
+  - latLonToTile(lat:double, lon:double,\n  zoom:int) : int[]
+  + reverseGeocode(lat:double,\n  lon:double) : String
+  - nominatimQuery(lat:double,\n  lon:double) : String
+  - overpassFallback(lat:double,\n  lon:double) : String
+  - getGpsLocation() : double[]
+}
+
+class ReportInfoPageView {
+  - onBack : Runnable
+  - onSubmit : Runnable
+  - onUseful : Runnable
+  - lat : double
+  - lon : double
+  - photoPath : String
+  - mapPreview : TileMapPane
+  - lang : LanguageManager
+  --
+  + ReportInfoPageView(onBack, onSubmit,\n  onUseful, lat, lon)
+  + build() : BorderPane
+  + refreshTexts() : void
+  - buildReport() : Report
+  - openPhotoPicker() : void
+}
+
+class UsefulPageView {
+  - onHome : Runnable
+  - onReport : Runnable
+  - lang : LanguageManager
+  --
+  + UsefulPageView(onHome, onReport)
+  + build() : BorderPane
+  + refreshTexts() : void
+  - openWebsite(url : String) : void
+}
+
+' ── Domain / Entities ─────────────────────────────────────────────────────
+
+class Report {
+  - id : String
+  - lat : double
+  - lon : double
+  - address : String
+  - damageType : String
+  - comments : String
+  - photoPath : String
+  - timestamp : LocalDateTime
+  --
+  + Report(lat, lon, address,\n  damageType, comments, photoPath)
+  + getId() : String
+  + getTimestamp() : LocalDateTime
+  + toString() : String
+}
+
+class UserSession <<Singleton>> {
+  - {static} instance : UserSession
+  - loggedIn : boolean
+  - identifier : String
+  - isAdmin : boolean
+  --
+  + {static} getInstance() : UserSession
+  + isLoggedIn() : boolean
+  + isAdmin() : boolean
+  + setLoggedIn(b:boolean, id:String, admin:boolean) : void
+  + getIdentifier() : String
+  + logout() : void
+}
+
+class SubmitService {
+  --
+  + {static} submit(report : Report) : boolean
+}
+
+' ── Relationships ────────────────────────────────────────────────────────────
+
+MainApp ..> HomePageView       : creates
+MainApp ..> AuthDialog         : creates
+MainApp ..> ReportPageView     : creates
+MainApp ..> ReportInfoPageView : creates
+MainApp ..> UsefulPageView     : creates
+
+HomePageView       ..> LanguageManager : uses
+AuthDialog         ..> LanguageManager : uses
+ReportPageView     ..> LanguageManager : uses
+ReportInfoPageView ..> LanguageManager : uses
+UsefulPageView     ..> LanguageManager : uses
+
+ReportPageView     *-- TileMapPane     : contains
+ReportInfoPageView *-- TileMapPane     : contains (read-only)
+
+ReportInfoPageView ..> Report          : creates
+ReportInfoPageView ..> SubmitService   : calls
+
+AuthDialog         ..> UserSession     : updates
+MainApp            ..> UserSession     : reads
+
+@enduml

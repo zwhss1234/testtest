@@ -1,0 +1,65 @@
+@startuml robustness-5-useful
+skinparam defaultFontSize 13
+skinparam defaultFontName Arial
+skinparam backgroundColor white
+skinparam ArrowColor #333333
+skinparam ActorBorderColor #333333
+skinparam BoundaryBorderColor #1a6fb5
+skinparam ControlBorderColor #c47a00
+skinparam EntityBorderColor #3a8a3a
+skinparam ActorBackgroundColor #ffccff
+skinparam BoundaryBackgroundColor #ddeeff
+skinparam ControlBackgroundColor #fff4cc
+skinparam EntityBackgroundColor #ddf0dd
+skinparam Padding 5
+skinparam ArrowFontSize 11
+
+title UC5 - Χρήσιμες Επαφές & Επείγουσες Κλήσεις
+
+actor "Πολίτης" as Citizen
+
+boundary "UsefulPageView\n(5 service cards)" as UsefulPage
+boundary "ContactCard\n(phone, address, website)" as ContactCard
+boundary "WebsiteLink\n(clickable URL)" as WebLink
+boundary "HomeButton" as HomeBtn
+boundary "ReportButton" as ReportBtn
+boundary "LangToggle\n(🇬🇷 / 🇬🇧)" as LangToggle
+boundary "ThemeToggle\n(dark/light)" as ThemeToggle
+
+control "NavController\n(MainApp.show*())" as NavCtrl
+control "BrowserController\n(Desktop.browse(uri))" as BrowserCtrl
+control "LangController\n(setGreek() / refreshTexts())" as LangCtrl
+control "ThemeController\n(toggle .light-theme)" as ThemeCtrl
+
+entity "EmergencyContacts\n(Police, Fire, DEYAP, DEI, Δήμος)" as Contacts
+entity "LanguageManager\n(singleton)" as LangMgr
+entity "ThemeState\n(CSS class)" as ThemeState
+entity "SystemBrowser\n(OS default browser)" as Browser
+
+Citizen --> UsefulPage : βλέπει σελίδα
+Citizen --> ContactCard : διαβάζει επαφές
+Citizen --> WebLink : κλικ website
+Citizen --> HomeBtn : κλικ Home
+Citizen --> ReportBtn : κλικ Report
+Citizen --> LangToggle : κλικ σημαία
+Citizen --> ThemeToggle : κλικ toggle
+
+WebLink --> BrowserCtrl : openURL(uri)
+HomeBtn --> NavCtrl : onHome callback
+ReportBtn --> NavCtrl : onReport callback
+LangToggle --> LangCtrl : setGreek(bool)
+ThemeToggle --> ThemeCtrl : toggle()
+
+BrowserCtrl --> Browser : Desktop.browse(uri)
+NavCtrl --> HomeBtn : showHomePage()
+NavCtrl --> ReportBtn : showReportPage()
+LangCtrl --> LangMgr : setGreek()
+LangCtrl --> UsefulPage : refreshTexts()
+ThemeCtrl --> ThemeState : add/remove .light-theme
+
+Contacts --> ContactCard : contact data
+LangMgr --> LangCtrl : translated strings
+ThemeState --> ThemeCtrl : CSS applied
+Browser --> BrowserCtrl : opens page
+
+@enduml

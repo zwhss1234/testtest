@@ -1,0 +1,85 @@
+flowchart LR
+  %% Actor
+  Citizen([Πολίτης])
+
+  %% Boundary
+  subgraph Boundary [Boundary - UI]
+    ReportPage["`**ReportPageView**
+    street, number, ZIP, area`"]
+    MapPane["`**TileMapPane**
+    pan, zoom, click-to-select`"]
+    AddressFields["`**AddressFields**
+    auto-fill from geocoding`"]
+    GPSBtn["`**UseMyLocationButton**`"]
+    MapSelectBtn["`**SelectOnMapButton**`"]
+    NextBtn["`**NextButton**`"]
+    ErrorMsg["`**ErrorMsg**
+    geocoding / GPS failure`"]
+  end
+
+  %% Control
+  subgraph Control [Control]
+    MapCtrl["`**MapController**
+    enableSelectMode() / panTo()`"]
+    GeoCtrl["`**GeocodingController**
+    reverseGeocode(lat,lon)`"]
+    GPSCtrl["`**GPSController**
+    PowerShell GeoWatcher`"]
+    LocationValidator["`**LocationValidator**
+    validateAddress()`"]
+    NavCtrl["`**NavController**
+    MainApp.showReportInfoPage()`"]
+  end
+
+  %% Entities
+  subgraph Entities [Entities]
+    TileSvc["`**TileServer**
+    CartoDB / ArcGIS`"]
+    NominatimAPI["`**NominatimAPI**
+    primary geocoder`"]
+    OverpassAPI["`**OverpassAPI**
+    house-number fallback`"]
+    LocationData["`**LocationData**
+    lat, lon, address`"]
+  end
+
+  %% --- Interactions ---
+  Citizen -->|"views page"| ReportPage
+  Citizen -->|"clicks Use My Location"| GPSBtn
+  Citizen -->|"clicks Select on Map"| MapSelectBtn
+  Citizen -->|"pans / zooms map"| MapPane
+  Citizen -->|"clicks point on map"| MapPane
+  Citizen -->|"clicks Next"| NextBtn
+
+  GPSBtn -->|"requestGPS()"| GPSCtrl
+  MapSelectBtn -->|"enableSelectMode()"| MapCtrl
+  MapPane -->|"tileRequest(z,x,y)"| MapCtrl
+  MapPane -->|"coordsSelected(lat,lon)"| GeoCtrl
+  NextBtn -->|"onNext(lat,lon)"| LocationValidator
+
+  GPSCtrl -->|"panTo(lat,lon)"| MapCtrl
+  GPSCtrl -->|"reverseGeocode(lat,lon)"| GeoCtrl
+  GPSCtrl -->|"show error"| ErrorMsg
+
+  MapCtrl -->|"fetchTiles()"| TileSvc
+  MapCtrl -->|"renderTiles()"| MapPane
+
+  GeoCtrl -->|"query(lat,lon,lang)"| NominatimAPI
+  GeoCtrl -->|"fallback query"| OverpassAPI
+  GeoCtrl -->|"fillAddress(street,num,zip)"| AddressFields
+  GeoCtrl -->|"show error"| ErrorMsg
+  GeoCtrl -->|"save(lat,lon,addr)"| LocationData
+
+  LocationValidator -->|"read"| LocationData
+  LocationValidator -->|"show error"| ErrorMsg
+  LocationValidator -->|"showReportInfoPage()"| NavCtrl
+
+  NominatimAPI -->|"address JSON"| GeoCtrl
+  OverpassAPI -->|"house-number node"| GeoCtrl
+  TileSvc -->|"tile images"| MapCtrl
+  LocationData -->|"lat,lon,address"| LocationValidator
+
+  style Citizen fill:#f9f,stroke:#333,stroke-width:1px
+  style Boundary fill:#f0f8ff,stroke:#4a90d9,stroke-width:1px
+  style Control fill:#fff7e6,stroke:#e6a817,stroke-width:1px
+  style Entities fill:#eff7ef,stroke:#5aad5a,stroke-width:1px

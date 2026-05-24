@@ -1,0 +1,53 @@
+@startuml robustness-1-login
+skinparam defaultFontSize 13
+skinparam defaultFontName Arial
+skinparam backgroundColor white
+skinparam ArrowColor #333333
+skinparam ActorBorderColor #333333
+skinparam BoundaryBorderColor #1a6fb5
+skinparam ControlBorderColor #c47a00
+skinparam EntityBorderColor #3a8a3a
+skinparam ActorBackgroundColor #ffccff
+skinparam BoundaryBackgroundColor #ddeeff
+skinparam ControlBackgroundColor #fff4cc
+skinparam EntityBackgroundColor #ddf0dd
+skinparam Padding 5
+skinparam ArrowFontSize 11
+
+title UC1 - Σύνδεση / Εγγραφή Χρήστη
+
+actor "Πολίτης" as Citizen
+
+boundary "LoginForm\n(email/mobile + password)" as LoginForm
+boundary "RegisterForm\n(name, email, mobile, password)" as RegisterForm
+boundary "ErrorMsg\n(inline validation)" as ErrorMsg
+boundary "SuccessMsg\n(login confirmed)" as SuccessMsg
+boundary "BackButton" as BackBtn
+
+control "AuthController\nvalidateCredentials()" as AuthCtrl
+control "RegisterController\nvalidateForm() / register()" as RegCtrl
+
+entity "UserSession\n(loggedIn, identifier)" as UserSession
+entity "UserStore\n(static HashMap<id,pwd>)" as UserStore
+
+Citizen --> LoginForm : εισάγει στοιχεία
+Citizen --> RegisterForm : συμπληρώνει φόρμα
+Citizen --> BackBtn : κλικ Back
+
+LoginForm --> AuthCtrl : login(id, pwd)
+RegisterForm --> RegCtrl : register(data)
+BackBtn --> AuthCtrl : onBack callback
+
+AuthCtrl --> UserStore : lookup(id)
+AuthCtrl --> ErrorMsg : εμφάνιση σφάλματος
+AuthCtrl --> SuccessMsg : εμφάνιση επιτυχίας
+AuthCtrl --> UserSession : setLoggedIn(true)
+
+RegCtrl --> UserStore : put(id, pwd)
+RegCtrl --> ErrorMsg : εμφάνιση σφάλματος
+RegCtrl --> UserSession : setLoggedIn(true)
+
+UserStore --> AuthCtrl : password
+UserSession --> AuthCtrl : authState
+
+@enduml

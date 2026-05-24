@@ -1,0 +1,76 @@
+flowchart LR
+  %% Actor
+  Citizen([Πολίτης])
+
+  %% Boundary
+  subgraph Boundary [Boundary - UI]
+    UsefulPage["`**UsefulPageView**
+    5 service cards`"]
+    ContactCard["`**ContactCard**
+    phone, address, website`"]
+    WebLink["`**WebsiteLink**
+    clickable URL`"]
+    HomeBtn["`**HomeButton**`"]
+    ReportBtn["`**ReportButton**`"]
+    LangToggle["`**LangToggle**
+    🇬🇷 / 🇬🇧`"]
+    ThemeToggle["`**ThemeToggle**
+    dark/light`"]
+  end
+
+  %% Control
+  subgraph Control [Control]
+    NavCtrl["`**NavController**
+    MainApp.show*()`"]
+    BrowserCtrl["`**BrowserController**
+    Desktop.browse(uri)`"]
+    LangCtrl["`**LangController**
+    setGreek() / refreshTexts()`"]
+    ThemeCtrl["`**ThemeController**
+    toggle .light-theme`"]
+  end
+
+  %% Entities
+  subgraph Entities [Entities]
+    EmergencyContacts["`**EmergencyContacts**
+    Police, Fire, DEYAP, DEI,
+    Municipality`"]
+    LangMgr["`**LanguageManager**
+    singleton`"]
+    ThemeState["`**ThemeState**
+    CSS class`"]
+    SystemBrowser["`**SystemBrowser**
+    OS default browser`"]
+  end
+
+  %% --- Interactions ---
+  Citizen -->|"views page"| UsefulPage
+  Citizen -->|"reads contact info"| ContactCard
+  Citizen -->|"clicks website link"| WebLink
+  Citizen -->|"clicks Home"| HomeBtn
+  Citizen -->|"clicks Report"| ReportBtn
+  Citizen -->|"clicks language flag"| LangToggle
+  Citizen -->|"clicks theme toggle"| ThemeToggle
+
+  WebLink -->|"openURL(uri)"| BrowserCtrl
+  HomeBtn -->|"onHome callback"| NavCtrl
+  ReportBtn -->|"onReport callback"| NavCtrl
+  LangToggle -->|"setGreek(bool)"| LangCtrl
+  ThemeToggle -->|"toggle()"| ThemeCtrl
+
+  BrowserCtrl -->|"Desktop.browse(uri)"| SystemBrowser
+  NavCtrl -->|"showHomePage()"| HomeBtn
+  NavCtrl -->|"showReportPage()"| ReportBtn
+  LangCtrl -->|"setGreek()"| LangMgr
+  LangCtrl -->|"refreshTexts()"| UsefulPage
+  ThemeCtrl -->|"add/remove class"| ThemeState
+
+  EmergencyContacts -->|"contact data"| ContactCard
+  LangMgr -->|"translated strings"| LangCtrl
+  ThemeState -->|"CSS applied"| ThemeCtrl
+  SystemBrowser -->|"opens page"| BrowserCtrl
+
+  style Citizen fill:#f9f,stroke:#333,stroke-width:1px
+  style Boundary fill:#f0f8ff,stroke:#4a90d9,stroke-width:1px
+  style Control fill:#fff7e6,stroke:#e6a817,stroke-width:1px
+  style Entities fill:#eff7ef,stroke:#5aad5a,stroke-width:1px

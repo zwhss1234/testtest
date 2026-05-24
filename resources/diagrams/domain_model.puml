@@ -1,0 +1,125 @@
+@startuml domain_model
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam backgroundColor white
+skinparam classBackgroundColor #f8fff8
+skinparam classBorderColor #2d7a2d
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam linetype ortho
+
+hide methods
+hide circle
+
+title CityDamageReporter — Domain Model
+
+' ── Core domain entities ──────────────────────────────────────────────────────
+
+class Χρήστης <<Entity>> {
+  id : String
+  firstName : String
+  lastName : String
+  email : String
+  mobile : String
+  password : String
+  role : ΡόλοςΧρήστη
+}
+
+class Αναφορά <<Entity>> {
+  id : String
+  timestamp : DateTime
+  status : ReportStatus
+  comments : String
+  photoPath : String
+}
+
+class Τοποθεσία <<Entity>> {
+  latitude : double
+  longitude : double
+  street : String
+  streetNumber : String
+  zipCode : String
+  area : String
+  city : String
+}
+
+class ΤύποςΒλάβης <<Entity>> {
+  id : int
+  nameGR : String
+  nameEN : String
+}
+
+class ΕπείγουσαΕπαφή <<Entity>> {
+  id : int
+  nameGR : String
+  nameEN : String
+  phone1 : String
+  phone2 : String
+  address : String
+  website : String
+}
+
+class ΣυνεδρίαΧρήστη <<Entity>> {
+  loggedIn : boolean
+  identifier : String
+}
+
+' ── Enumerations ─────────────────────────────────────────────────────────────
+
+enum ReportStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum ΚατηγορίαΕπαφής {
+  ΑΣΤΥΝΟΜΙΑ
+  ΠΥΡΟΣΒΕΣΤΙΚΗ
+  ΔΕΥΑΠ
+  ΔΕΗ
+  ΔΗΜΟΣ
+}
+
+enum ΡόλοςΧρήστη {
+  ΠΟΛΙΤΗΣ
+  ΔΙΑΧΕΙΡΙΣΤΗΣ
+}
+
+' ── Value objects / external ─────────────────────────────────────────────────
+
+class TileProvider <<ValueObject>> {
+  name : String
+  urlTemplate : String
+  minZoom : int
+  maxZoom : int
+}
+
+class GeocodeResult <<ValueObject>> {
+  street : String
+  streetNumber : String
+  zipCode : String
+  displayName : String
+  source : String
+}
+
+' ── Relationships ─────────────────────────────────────────────────────────────
+
+Χρήστης         "1"    o-- "0..*"   Αναφορά         : υποβάλλει
+
+Αναφορά         "1"    *-- "1"      Τοποθεσία       : έχει τοποθεσία
+
+Αναφορά         "0..*" --> "1"      ΤύποςΒλάβης     : κατηγοριοποιείται ως
+
+Αναφορά                ..>          ReportStatus    : status
+
+ΕπείγουσαΕπαφή         ..>          ΚατηγορίαΕπαφής : ανήκει σε
+
+Χρήστης                ..>          ΡόλοςΧρήστη     : role
+
+ΣυνεδρίαΧρήστη "0..1" --> "1"      Χρήστης         : αντιστοιχεί σε
+
+Τοποθεσία              ..>          GeocodeResult   : δημιουργείται από
+
+@enduml

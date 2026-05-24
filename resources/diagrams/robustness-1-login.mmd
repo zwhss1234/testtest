@@ -1,0 +1,58 @@
+flowchart LR
+  %% Actor
+  Citizen([Πολίτης])
+
+  %% Boundary
+  subgraph Boundary [Boundary - UI]
+    LoginForm["`**LoginForm**
+    email/mobile + password`"]
+    RegisterForm["`**RegisterForm**
+    name, email, mobile, password`"]
+    ErrorMsg["`**ErrorMsg**
+    inline validation label`"]
+    SuccessMsg["`**SuccessMsg**
+    login confirmed label`"]
+    BackBtn["`**BackButton**`"]
+  end
+
+  %% Control
+  subgraph Control [Control]
+    AuthCtrl["`**AuthController**
+    validateCredentials()`"]
+    RegisterCtrl["`**RegisterController**
+    validateForm() / register()`"]
+  end
+
+  %% Entities
+  subgraph Entities [Entities]
+    UserSession["`**UserSession**
+    loggedIn, identifier`"]
+    UserStore["`**UserStore**
+    static HashMap ‹id,pwd›`"]
+  end
+
+  %% --- Interactions ---
+  Citizen -->|"enters credentials"| LoginForm
+  Citizen -->|"fills registration form"| RegisterForm
+  Citizen -->|"clicks Back"| BackBtn
+
+  LoginForm -->|"login(id, pwd)"| AuthCtrl
+  RegisterForm -->|"register(data)"| RegisterCtrl
+  BackBtn -->|"onBack callback"| AuthCtrl
+
+  AuthCtrl -->|"lookup(id)"| UserStore
+  AuthCtrl -->|"show error"| ErrorMsg
+  AuthCtrl -->|"show success"| SuccessMsg
+  AuthCtrl -->|"setLoggedIn(true)"| UserSession
+
+  RegisterCtrl -->|"put(id, pwd)"| UserStore
+  RegisterCtrl -->|"show error"| ErrorMsg
+  RegisterCtrl -->|"setLoggedIn(true)"| UserSession
+
+  UserStore -->|"password hash"| AuthCtrl
+  UserSession -->|"authState"| AuthCtrl
+
+  style Citizen fill:#f9f,stroke:#333,stroke-width:1px
+  style Boundary fill:#f0f8ff,stroke:#4a90d9,stroke-width:1px
+  style Control fill:#fff7e6,stroke:#e6a817,stroke-width:1px
+  style Entities fill:#eff7ef,stroke:#5aad5a,stroke-width:1px

@@ -1,0 +1,75 @@
+@startuml robustness-3-location
+skinparam defaultFontSize 13
+skinparam defaultFontName Arial
+skinparam backgroundColor white
+skinparam ArrowColor #333333
+skinparam ActorBorderColor #333333
+skinparam BoundaryBorderColor #1a6fb5
+skinparam ControlBorderColor #c47a00
+skinparam EntityBorderColor #3a8a3a
+skinparam ActorBackgroundColor #ffccff
+skinparam BoundaryBackgroundColor #ddeeff
+skinparam ControlBackgroundColor #fff4cc
+skinparam EntityBackgroundColor #ddf0dd
+skinparam Padding 5
+skinparam ArrowFontSize 11
+
+title UC3 - Επιλογή Τοποθεσίας Βλάβης
+
+actor "Πολίτης" as Citizen
+
+boundary "ReportPageView\n(street, number, ZIP, area)" as ReportPage
+boundary "TileMapPane\n(pan, zoom, click-to-select)" as MapPane
+boundary "AddressFields\n(auto-fill από geocoding)" as AddressFields
+boundary "UseMyLocationButton" as GPSBtn
+boundary "SelectOnMapButton" as MapSelectBtn
+boundary "NextButton" as NextBtn
+boundary "ErrorMsg\n(geocoding / GPS failure)" as ErrorMsg
+
+control "MapController\n(enableSelectMode() / panTo())" as MapCtrl
+control "GeocodingController\n(reverseGeocode(lat,lon))" as GeoCtrl
+control "GPSController\n(PowerShell GeoWatcher)" as GPSCtrl
+control "LocationValidator\n(validateAddress())" as LocValidator
+control "NavController\n(showReportInfoPage())" as NavCtrl
+
+entity "TileServer\n(CartoDB / ArcGIS)" as TileSvc
+entity "NominatimAPI\n(primary geocoder)" as Nominatim
+entity "OverpassAPI\n(house-number fallback)" as Overpass
+entity "LocationData\n(lat, lon, address)" as LocData
+
+Citizen --> ReportPage : βλέπει σελίδα
+Citizen --> GPSBtn : κλικ Use My Location
+Citizen --> MapSelectBtn : κλικ Select on Map
+Citizen --> MapPane : pan / zoom χάρτη
+Citizen --> MapPane : κλικ σημείο
+Citizen --> NextBtn : κλικ Next
+
+GPSBtn --> GPSCtrl : requestGPS()
+MapSelectBtn --> MapCtrl : enableSelectMode()
+MapPane --> MapCtrl : tileRequest(z,x,y)
+MapPane --> GeoCtrl : coordsSelected(lat,lon)
+NextBtn --> LocValidator : onNext(lat,lon)
+
+GPSCtrl --> MapCtrl : panTo(lat,lon)
+GPSCtrl --> GeoCtrl : reverseGeocode(lat,lon)
+GPSCtrl --> ErrorMsg : εμφάνιση σφάλματος
+
+MapCtrl --> TileSvc : fetchTiles()
+MapCtrl --> MapPane : renderTiles()
+
+GeoCtrl --> Nominatim : query(lat,lon,lang)
+GeoCtrl --> Overpass : fallback query
+GeoCtrl --> AddressFields : fillAddress(street,num,zip)
+GeoCtrl --> ErrorMsg : εμφάνιση σφάλματος
+GeoCtrl --> LocData : save(lat,lon,addr)
+
+LocValidator --> LocData : read
+LocValidator --> ErrorMsg : εμφάνιση σφάλματος
+LocValidator --> NavCtrl : showReportInfoPage()
+
+TileSvc --> MapCtrl : tile images
+Nominatim --> GeoCtrl : address JSON
+Overpass --> GeoCtrl : house-number node
+LocData --> LocValidator : lat,lon,address
+
+@enduml
